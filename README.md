@@ -4,12 +4,12 @@ The goal of this project is to create a functional webcam firmware for ESP32 bas
 
 ![Screenshot Image](/images/screenshot.png "Screenshot")
 
-This project was originally forked from one of the example programs for the ESP-WHO face recognition framework by Espressif. The face detection and recognition code has been removed to provide more resources for other features and to eliminate a dependency on external SPI RAM. In its place I have added:
+This project was originally forked from one of the example programs for the ESP-WHO face recognition framework by Espressif. 
+The face detection and recognition code has been removed to provide more resources for other features and to eliminate a dependency on external SPI RAM. In its place I have added:
 
 * An improved web interface
 * The ability to modify wifi and network settings from the web interface
 * Persistent storage of camera and other settings in NVS
-* An SSD1306 display driver and code to outputs pertinent information about the wifi connection and frame rate
 * An LED Illuminator driver to control the intensity of an LED flash
 * An mDNS server to announce camera services to the local network
 * Implement the NTP client and RTC for date/time
@@ -49,7 +49,7 @@ Espressif originally released their source code under the MIT license. I will re
 
 The source code requires the [installation of the ESP-IDF toolchain and development framework](https://docs.espressif.com/projects/esp-idf/en/stable/get-started/index.html)
 
-**The source code works with the release/v4.0 branch.**
+**The source code works with the release/v5.x branch.** (tested on v5.5.4)
 
 Once that is done, create a folder for your projects and set the path and environment variables of your shell:
 
@@ -84,7 +84,6 @@ Important settings are:
 - Select what board you are using under *Camera Web Server -> Camera Pins*
 - If your board has an LED flash, enable it under *Camera Web Server -> LED Illuminator*
 - You can select default wifi settings under *Camera Web Server -> Wifi Settings*
-- If your board has an SSD1306 based OLED display, enable it under *Component Config -> SSD1306 Configuration* and select pins for SDA and SCL
 - To use additional external SPI RAM that may be on your board, enable it using *Component Config -> ESP32 Specific -> Support for external, SPI-connected RAM*
 - To enable font overlays, under *Font Configuration* check *Store Font Partition* (Uses approximately 240K of flash)
 - Enable NTP and select a default NTP server and timezone under *NTP configuration*

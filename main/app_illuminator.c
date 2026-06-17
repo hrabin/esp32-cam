@@ -6,17 +6,18 @@
 #include "sdkconfig.h"
 #include "app_illuminator.h"
 
-#ifdef CONFIG_LED_ILLUMINATOR_ENABLED    
+#ifdef CONFIG_LED_ILLUMINATOR_ENABLED
 
 static const char *TAG = "Illuminator";
 
 void app_illuminator_startup() {
-  gpio_set_direction(CONFIG_LED_LEDC_PIN,GPIO_MODE_OUTPUT);
+  gpio_set_direction(CONFIG_LED_LEDC_PIN, GPIO_MODE_OUTPUT);
   ledc_timer_config_t ledc_timer = {
-    .duty_resolution = LEDC_TIMER_8_BIT,            // resolution of PWM duty
-    .freq_hz         = 1000,                        // frequency of PWM signal
-    .speed_mode      = LEDC_LOW_SPEED_MODE,  // timer mode
-    .timer_num       = CONFIG_LED_LEDC_TIMER        // timer index
+    .duty_resolution = LEDC_TIMER_8_BIT,
+    .freq_hz         = 1000,
+    .speed_mode      = LEDC_LOW_SPEED_MODE,
+    .timer_num       = CONFIG_LED_LEDC_TIMER,
+    .clk_cfg         = LEDC_AUTO_CLK
   };
   ledc_channel_config_t ledc_channel = {
     .channel    = CONFIG_LED_LEDC_CHANNEL,
@@ -41,13 +42,13 @@ void app_illuminator_startup() {
 }
 
 void app_illuminator_shutdown() {
-  ledc_stop(LEDC_LOW_SPEED_MODE,CONFIG_LED_LEDC_CHANNEL,0);
+  ledc_stop(LEDC_LOW_SPEED_MODE, CONFIG_LED_LEDC_CHANNEL, 0);
 }
 
-void app_illuminator_set_led_intensity(uint8_t duty) {      // Turn LED On or Off
+void app_illuminator_set_led_intensity(uint8_t duty) {
     uint8_t _duty = CONFIG_LED_MAX_INTENSITY;
     if (duty < _duty) _duty = duty;
-    
+
     ledc_set_duty(CONFIG_LED_LEDC_SPEED_MODE, CONFIG_LED_LEDC_CHANNEL, _duty);
     ledc_update_duty(CONFIG_LED_LEDC_SPEED_MODE, CONFIG_LED_LEDC_CHANNEL);
     ESP_LOGI(TAG, "Set LED intensity to %d", _duty);

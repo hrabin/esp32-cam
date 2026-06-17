@@ -6,15 +6,10 @@
 #include "freertos/task.h"
 #include "sdkconfig.h"
 #include "esp_log.h"
+#include "esp_netif.h"
 #include "app_settings.h"
 #include "app_wifi.h"
 #include "app_httpd.h"
-#include "idf_version.h"
-#if defined(__USE_LWIP_IP_4_ADDR)
-#include <lwip/ip4_addr.h>
-#else
-#include <esp_netif.h>
-#endif
 #include "ssd1306.h"
 
 /*#define OLED_ADDRESS 0x3c
@@ -35,11 +30,7 @@ void app_update_lcd_task (void * pvParameters) {
 	for (;;) {
 		ssd1306_clear_screen(&lcd, false);
 		ssd1306_contrast(&lcd, 0xff);
-#if defined(__USE_LWIP_IP_4_ADDR)
-		ip4addr_ntoa_r(&settings.ip,lineChar,24);
-#else
-		esp_ip4addr_ntoa(&settings.ip,lineChar,24);
-#endif
+		esp_ip4addr_ntoa(&settings.ip, lineChar, 24);
 		ssd1306_display_text(&lcd,0, lineChar, strlen(lineChar), false);
 		ssd1306_display_text(&lcd,1, settings.wifi_ssid, strlen(settings.wifi_ssid), false);
 		rssi = 2 * (wifi_get_rssi() + 100);

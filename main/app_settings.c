@@ -5,17 +5,12 @@
 #include "esp_log.h"
 #include "nvs_flash.h"
 #include "nvs.h"
+#include "esp_netif.h"
 #include "sdkconfig.h"
-
-#include "idf_version.h"
-#if defined(__USE_TCP_ADAPTOR)
-#include <tcpip_adapter.h>
-#else
-#include <esp_netif.h>
-#endif
-//#include "ssd1306.h"
 #include "app_settings.h"
 #include "scut.h"
+
+struct app_settings_t settings;
 
 static const char* TAG = "settings";
 static const char* NVS_KEY = "settings";

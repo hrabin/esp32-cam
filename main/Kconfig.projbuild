@@ -12,7 +12,7 @@ config ESP_WIFI_PASSWORD
     default ""
     help
     WiFi Password if WEP/WPA/WPA2 or empty if Open.
-    
+
 config ESP_MAXIMUM_RETRY
     int "Maximum retry"
     default 5
@@ -23,46 +23,46 @@ config ESP_WIFI_AP_SSID
     string "WiFi AP SSID"
     default "ESP32-Camera"
     help
-	AP SSID (network name) to create or empty for Off.
+    AP SSID (network name) to create or empty for Off.
 
 config ESP_WIFI_AP_PASSWORD
     string "WiFi AP Password"
     default ""
     help
-	AP password for WPA2 or empty for Open.
+    AP password for WPA2 or empty for Open.
 
 config SERVER_IP
     string "WiFi AP IP Address"
     default "192.168.4.1"
     help
-    IP address that the ESP will assign to it's AP interface. You can use this IP to connect to the camera after flashing.
+    IP address that the ESP will assign to its AP interface. You can use this IP to connect to the camera after flashing.
 
 config LWIP_LOCAL_HOSTNAME
     string "Local hostname"
     default "espressif"
     help
-    The hostname under which the camera will accesible in the local network.
+    The hostname under which the camera will be accessible in the local network.
 
 endmenu
 
 menu "Authentication"
-	config DEF_HTTP_AUTH_ENABLED
-		bool "Authentication required"
-		default y
-		help
-		Enable or disable authentication
+    config DEF_HTTP_AUTH_ENABLED
+        bool "Authentication required"
+        default y
+        help
+        Enable or disable authentication
 
-	config DEF_HTTP_USER
-		string "Username"
-		default "buger"
-		help
-		Username for authentication - max 15 characters
+    config DEF_HTTP_USER
+        string "Username"
+        default "buger"
+        help
+        Username for authentication - max 15 characters
 
-	config DEF_HTTP_PASSWORD
-		string "Password"
-		default "wannaSEE"
-		help
-		Password for authentication - max 15 characters
+    config DEF_HTTP_PASSWORD
+        string "Password"
+        default "wannaSEE"
+        help
+        Password for authentication - max 15 characters
 endmenu
 
 menu "mDNS Settings"
@@ -102,7 +102,7 @@ menu "SNTP Configuration"
         default ""
         help
             For help see: https://www.gnu.org/software/libc/manual/html_node/TZ-Variable.html
-            
+
 endmenu
 
 menu "LED Illuminator"
@@ -133,9 +133,9 @@ choice LED_LEDC_SPEED_MODE
     bool "Select LEDC Timer Speed Mode"
     default LED_LEDC_LOW_SPEED_MODE
     help
-    Select a speed mode for the LEDC channel 
+    Select a speed mode for the LEDC channel
 
-config LED_LEDC_LOW_SPEED_MODE  
+config LED_LEDC_LOW_SPEED_MODE
     bool "LOW_SPEED_MODE"
 config LED_LEDC_HIGH_SPEED_MODE
     bool "HIGH_SPEED_MODE"

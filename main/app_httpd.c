@@ -1,4 +1,5 @@
 #include "app_httpd.h"
+#include <ctype.h>
 #include "mbedtls/base64.h"
 #include "esp_http_server.h"
 #include "esp_timer.h"
@@ -224,7 +225,7 @@ static esp_err_t stream_handler(httpd_req_t *req){
     esp_err_t res = ESP_OK;
     size_t _jpg_buf_len = 0;
     uint8_t * _jpg_buf = NULL;
-    char * part_buf[64];
+    char part_buf[64];
 
     //check auth
 //	if (auth_check(req) != ESP_OK) {
@@ -458,14 +459,14 @@ static esp_err_t cmd_handler(httpd_req_t *req){
     else if(!strcmp(variable, "ntp_server")) scut(settings.ntp_server, value, sizeof(settings.ntp_server));
     else if(!strcmp(variable, "timezone")) { scut(settings.timezone, value, sizeof(settings.timezone)); setenv("TZ", settings.timezone, 1); tzset(); }
     #endif
-    else if(!strcmp(variable, "ip")) settings.ip.addr = ipaddr_addr(value);
-    else if(!strcmp(variable, "netmask")) settings.netmask.addr = ipaddr_addr(value);
-    else if(!strcmp(variable, "gateway")) settings.gateway.addr = ipaddr_addr(value);
-    else if(!strcmp(variable, "dns1")) settings.dns1.addr = ipaddr_addr(value);
-    else if(!strcmp(variable, "dns2")) settings.dns2.addr = ipaddr_addr(value);
+    else if(!strcmp(variable, "ip")) settings.ip.addr = esp_ip4addr_aton(value);
+    else if(!strcmp(variable, "netmask")) settings.netmask.addr = esp_ip4addr_aton(value);
+    else if(!strcmp(variable, "gateway")) settings.gateway.addr = esp_ip4addr_aton(value);
+    else if(!strcmp(variable, "dns1")) settings.dns1.addr = esp_ip4addr_aton(value);
+    else if(!strcmp(variable, "dns2")) settings.dns2.addr = esp_ip4addr_aton(value);
     else if(!strcmp(variable, "fps")) settings.fps = val;
     else if(!strcmp(variable, "http_user")) scut(settings.http_user, value, sizeof(settings.http_user));
-	else if(!strcmp(variable, "http_password")) scut(settings.http_password, value, sizeof(settings.http_user));
+	else if(!strcmp(variable, "http_password")) scut(settings.http_password, value, sizeof(settings.http_password));
 	else if(!strcmp(variable, "http_auth")) settings.http_auth = val;
     else {
       res = -1;

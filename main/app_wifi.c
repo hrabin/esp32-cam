@@ -3,9 +3,11 @@
 #include "freertos/task.h"
 #include "freertos/event_groups.h"
 #include "esp_system.h"
+#include "esp_mac.h"
 #include "esp_wifi.h"
 #include "esp_event.h"
 #include "esp_log.h"
+#include "esp_netif.h"
 #include "lwip/sys.h"
 #include "lwip/err.h"
 #include "lwip/dns.h"
@@ -13,13 +15,6 @@
 #include "sdkconfig.h"
 #include "app_settings.h"
 #include "app_wifi.h"
-
-#include "idf_version.h"
-#if defined(__USE_TCP_ADAPTOR)
-#include <tcpip_adapter.h>
-#else
-#include <esp_netif.h>
-#endif
 
 static const char *TAG = "wifi station";
 
@@ -89,19 +84,19 @@ void wifi_init_softap()
     {
         int a, b, c, d;
         sscanf(CONFIG_SERVER_IP, "%d.%d.%d.%d", &a, &b, &c, &d);
-        tcpip_adapter_ip_info_t ip_info;
+        esp_netif_ip_info_t ip_info;
         IP4_ADDR(&ip_info.ip, a, b, c, d);
         IP4_ADDR(&ip_info.gw, a, b, c, d);
         IP4_ADDR(&ip_info.netmask, 255, 255, 255, 0);
-        ESP_ERROR_CHECK(tcpip_adapter_dhcps_stop(WIFI_IF_AP));
-        ESP_ERROR_CHECK(tcpip_adapter_set_ip_info(WIFI_IF_AP, &ip_info));
-        ESP_ERROR_CHECK(tcpip_adapter_dhcps_start(WIFI_IF_AP));
+        esp_netif_t *ap_netif = esp_netif_get_handle_from_ifkey("WIFI_AP_DEF");
+        ESP_ERROR_CHECK(esp_netif_dhcps_stop(ap_netif));
+        ESP_ERROR_CHECK(esp_netif_set_ip_info(ap_netif, &ip_info));
+        ESP_ERROR_CHECK(esp_netif_dhcps_start(ap_netif));
     }
     wifi_config_t wifi_config;
     memset(&wifi_config, 0, sizeof(wifi_config_t));
-    strncpy((char*)wifi_config.ap.ssid, CONFIG_ESP_WIFI_AP_SSID, sizeof(wifi_config.ap.ssid));     // whhhyy??? snprintf((char*)wifi_config.ap.ssid, 32, "%s", CONFIG_ESP_WIFI_AP_SSID);
-    //not needed wifi_config.ap.ssid_len = strlen((char*)wifi_config.ap.ssid);
-    strncpy((char*)wifi_config.ap.password, CONFIG_ESP_WIFI_AP_PASSWORD, sizeof(wifi_config.ap.password)); //why ???snprintf((char*)wifi_config.ap.password, 64, "%s", CONFIG_ESP_WIFI_AP_PASSWORD);
+    strncpy((char*)wifi_config.ap.ssid, CONFIG_ESP_WIFI_AP_SSID, sizeof(wifi_config.ap.ssid));
+    strncpy((char*)wifi_config.ap.password, CONFIG_ESP_WIFI_AP_PASSWORD, sizeof(wifi_config.ap.password));
     wifi_config.ap.max_connection = 1;
     wifi_config.ap.authmode = WIFI_AUTH_WPA_WPA2_PSK;
     if (strlen(CONFIG_ESP_WIFI_AP_PASSWORD) == 0) {
@@ -121,7 +116,7 @@ static void wifi_init_sta(void) {
     snprintf((char*)wifi_config.sta.password, 64, "%s", settings.wifi_password);
     ESP_LOGI(TAG, "Connecting to AP SSID:%s password:%s",
         wifi_config.sta.ssid, wifi_config.sta.password);
-        
+
     wifi_config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
 
     ESP_ERROR_CHECK(esp_wifi_set_config(ESP_IF_WIFI_STA, &wifi_config) );
@@ -146,7 +141,7 @@ static void event_handler(void* arg, esp_event_base_t event_base, int32_t event_
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
         wifi_event_sta_disconnected_t* event = (wifi_event_sta_disconnected_t*) event_data;
         ESP_LOGW(TAG,"Station disconnected (reason=%d)",event->reason);
-        if (s_retry_num <CONFIG_ESP_MAXIMUM_RETRY) {
+        if (s_retry_num < CONFIG_ESP_MAXIMUM_RETRY) {
             esp_wifi_connect();
             xEventGroupClearBits(event_group, WIFI_CONNECTED_BIT);
             s_retry_num++;
@@ -171,38 +166,21 @@ static void event_handler(void* arg, esp_event_base_t event_base, int32_t event_
 }
 
 void app_wifi_startup() {
-
-#if defined(__USE_TCP_ADAPTOR)
-    tcpip_adapter_init();
-    tcpip_adapter_set_hostname(TCPIP_ADAPTER_IF_STA,settings.hostname);
-    tcpip_adapter_set_hostname(TCPIP_ADAPTER_IF_AP,settings.hostname);
-
-#else
     esp_netif_t *if_sta;
     esp_netif_t *if_ap;
     ESP_ERROR_CHECK(esp_netif_init());
     if_sta = esp_netif_create_default_wifi_sta();
     if_ap = esp_netif_create_default_wifi_ap();
-    esp_netif_set_hostname(if_sta,settings.hostname);
-    esp_netif_set_hostname(if_ap,settings.hostname);
-#endif
+    ESP_ERROR_CHECK(esp_netif_set_hostname(if_sta, settings.hostname));
+    ESP_ERROR_CHECK(esp_netif_set_hostname(if_ap, settings.hostname));
 
     if (!settings.dhcp) {
-#if defined(__USE_TCP_ADAPTOR)
-      tcpip_adapter_dhcpc_stop(TCPIP_ADAPTER_IF_STA);
-      tcpip_adapter_ip_info_t info;
-#else
       esp_netif_dhcpc_stop(if_sta);
       esp_netif_ip_info_t info;
-#endif
       info.ip.addr = settings.ip.addr;
       info.gw.addr = settings.gateway.addr;
       info.netmask.addr = settings.netmask.addr;
-#if defined(__USE_TCP_ADAPTOR)
-	  tcpip_adapter_set_ip_info(TCPIP_ADAPTER_IF_STA, &info);
-#else
-	  esp_netif_set_ip_info(if_sta, &info);
-#endif
+      esp_netif_set_ip_info(if_sta, &info);
       dns_setserver(1, (const ip_addr_t *)&settings.dns1);
       dns_setserver(2, (const ip_addr_t *)&settings.dns2);
     }
@@ -210,21 +188,11 @@ void app_wifi_startup() {
 
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &event_handler, NULL));
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, &event_handler, NULL));
-    //ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_AP_STAIPASSIGNED, &event_handler, NULL));
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
 
     wifi_init_sta();
     ESP_ERROR_CHECK(esp_wifi_start());
-    wifi_country_t wifi_country = {
-        .cc = "",
-        .schan = 1,
-        .nchan = 13,
-        .max_tx_power = 78,
-        .policy = WIFI_COUNTRY_POLICY_AUTO
-    };
-    ESP_ERROR_CHECK(esp_wifi_set_country(&wifi_country));
-    // ESP_ERROR_CHECK(esp_wifi_set_max_tx_power(78)); 
 }
 
 void app_wifi_shutdown() {
