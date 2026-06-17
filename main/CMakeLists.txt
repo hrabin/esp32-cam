@@ -6,14 +6,17 @@ idf_component_register(
          "app_wifi.c"
          "app_fonts.c"
          "app_httpd.c"
-         "app_lcd.c"
          "app_sntp.c"
 	 "scut.c"
     REQUIRES esp32-camera
-             esp-idf-ssd1306
              mdns
              nvs_flash
              esp_http_server
+             esp_timer
+             esp_wifi
+             esp_netif
+             driver
+             mbedtls
     INCLUDE_DIRS "include"
                  "fonts"
     EMBED_FILES "www/index.html.gz"
